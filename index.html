@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Древний Египет — Флеш-карточки</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand:    #f5e6c8;
+    --parchment: #ede0c0;
+    --papyrus: #d4b483;
+    --gold:    #c9943a;
+    --gold-bright: #e8b94a;
+    --brown:   #5c3a1e;
+    --dark:    #2a1a08;
+    --nile:    #3a7ca5;
+    --nile-dark: #1e4d6b;
+    --learned: #5a8a4a;
+    --learned-light: #8fc47c;
+    --shadow:  rgba(44, 24, 4, 0.35);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background-color: #1a0f04;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(201,148,58,0.18) 0%, transparent 70%),
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 38px,
+        rgba(201,148,58,0.04) 38px,
+        rgba(201,148,58,0.04) 40px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 38px,
+        rgba(201,148,58,0.04) 38px,
+        rgba(201,148,58,0.04) 40px
+      );
+    font-family: 'EB Garamond', Georgia, serif;
+    color: var(--dark);
+    overflow-x: hidden;
+  }
+
+  /* ── DECORATIVE BORDER ── */
+  .border-frame {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .border-frame::before, .border-frame::after {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border: 2px solid rgba(201,148,58,0.25);
+  }
+  .border-frame::after {
+    inset: 14px;
+    border-color: rgba(201,148,58,0.12);
+  }
+
+  /* ── CORNER ORNAMENTS ── */
+  .corner {
+    position: fixed;
+    width: 60px;
+    height: 60px;
+    z-index: 101;
+    pointer-events: none;
+    opacity: 0.45;
+  }
+  .corner svg { width: 100%; height: 100%; }
+  .corner-tl { top: 6px; left: 6px; }
+  .corner-tr { top: 6px; right: 6px; transform: scaleX(-1); }
+  .corner-bl { bottom: 6px; left: 6px; transform: scaleY(-1); }
+  .corner-br { bottom: 6px; right: 6px; transform: scale(-1); }
+
+  /* ── WRAPPER ── */
+  .wrapper {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 24px 60px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    position: relative;
+  }
+  .eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    opacity: 0.8;
+  }
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(22px, 5vw, 36px);
+    font-weight: 700;
+    color: var(--gold-bright);
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+    text-shadow: 0 2px 20px rgba(201,148,58,0.5), 0 0 60px rgba(201,148,58,0.2);
+  }
+  .subtitle {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--papyrus);
+    font-style: italic;
+    opacity: 0.7;
+  }
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    justify-content: center;
+  }
+  .divider-line { width: 60px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+  .divider-line.right { background: linear-gradient(90deg, var(--gold), transparent); }
+  .divider-sym { color: var(--gold); font-size: 18px; }
+
+  /* ── MODE SELECTOR ── */
+  .mode-panel {
+    background: linear-gradient(135deg, rgba(212,180,131,0.12), rgba(201,148,58,0.08));
+    border: 1px solid rgba(201,148,58,0.3);
+    border-radius: 14px;
+    padding: 20px 24px;
+    width: 100%;
+    max-width: 520px;
+    backdrop-filter: blur(4px);
+  }
+  .mode-label {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--papyrus);
+    text-align: center;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+  .mode-buttons {
+    display: flex;
+    gap: 10px;
+  }
+  .mode-btn {
+    flex: 1;
+    padding: 12px 10px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(201,148,58,0.3);
+    background: rgba(26,15,4,0.6);
+    color: var(--papyrus);
+    font-family: 'EB Garamond', serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-align: center;
+    line-height: 1.35;
+  }
+  .mode-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    background: rgba(201,148,58,0.1);
+  }
+  .mode-btn.active {
+    background: linear-gradient(135deg, rgba(201,148,58,0.25), rgba(201,148,58,0.12));
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+    box-shadow: 0 0 16px rgba(201,148,58,0.2), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .mode-btn .mode-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+  .mode-btn .mode-text { font-size: 13px; }
+
+  /* ── PROGRESS ── */
+  .progress-row {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .progress-info {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    color: var(--papyrus);
+    letter-spacing: 0.08em;
+    opacity: 0.65;
+    white-space: nowrap;
+  }
+  .progress-bar-wrap {
+    flex: 1;
+    height: 4px;
+    background: rgba(201,148,58,0.15);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+  .learned-count {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    color: var(--learned-light);
+    opacity: 0.8;
+    white-space: nowrap;
+  }
+
+  /* ── CARD AREA ── */
+  .card-area {
+    width: 100%;
+    max-width: 520px;
+    perspective: 1200px;
+  }
+
+  .card-wrapper {
+    position: relative;
+    width: 100%;
+    padding-bottom: 62%;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0s;
+  }
+
+  /* flip animation */
+  .card-inner {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+    border-radius: 20px;
+  }
+  .card-inner.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 32px;
+    overflow: hidden;
+  }
+
+  /* FRONT — warm amber, readable gold on medium brown */
+  .card-front {
+    background: linear-gradient(160deg, #5a3510 0%, #7a4a18 40%, #6b3e12 100%);
+    border: 3px solid #e8b94a;
+    box-shadow:
+      0 24px 64px rgba(0,0,0,0.55),
+      0 0 0 1px rgba(232,185,74,0.2),
+      inset 0 1px 0 rgba(255,220,100,0.3),
+      inset 0 -1px 0 rgba(0,0,0,0.25);
+  }
+  .card-front::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 75% 60% at 50% 20%, rgba(255,210,100,0.2) 0%, transparent 65%);
+    border-radius: 17px;
+    pointer-events: none;
+  }
+
+  /* BACK — soft dusty slate-blue */
+  .card-back {
+    background: linear-gradient(160deg, #2a3f5c 0%, #364e70 40%, #243452 100%);
+    border: 3px solid #7fa8cc;
+    box-shadow:
+      0 24px 64px rgba(0,0,0,0.55),
+      0 0 0 1px rgba(127,168,204,0.2),
+      inset 0 1px 0 rgba(180,210,240,0.18),
+      inset 0 -1px 0 rgba(0,0,0,0.25);
+    transform: rotateY(180deg);
+  }
+  .card-back::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 75% 60% at 50% 20%, rgba(127,168,204,0.18) 0%, transparent 65%);
+    border-radius: 17px;
+    pointer-events: none;
+  }
+
+  /* corner decor colors per side */
+  .card-front .card-corner-decor path { stroke: rgba(255,210,100,0.7); }
+  .card-back  .card-corner-decor path { stroke: rgba(127,168,204,0.8); }
+
+  /* learned overlay */
+  .card-face.learned-overlay::after {
+    content: '✓ Выучено';
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--learned-light);
+    background: rgba(90,138,74,0.15);
+    border: 1px solid rgba(90,138,74,0.4);
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+
+  /* card decorative corner */
+  .card-face .card-corner-decor {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    width: 32px;
+    height: 32px;
+    opacity: 0.8;
+  }
+
+  .card-type-label {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .card-front .card-type-label { color: #ffd97a; opacity: 1; }
+  .card-back  .card-type-label { color: #b8d8f0; opacity: 1; }
+
+  .card-icon {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 3px 12px rgba(0,0,0,0.55));
+    transition: transform 0.3s ease;
+    flex-shrink: 0;
+  }
+  .card-wrapper:hover .card-icon { transform: scale(1.12) rotate(-3deg); }
+  .card-icon svg { width: 100%; height: 100%; }
+
+  .card-term {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(30px, 7vw, 46px);
+    font-weight: 700;
+    color: #ffe680;
+    text-align: center;
+    line-height: 1.15;
+    letter-spacing: 0.04em;
+    text-shadow: 0 3px 18px rgba(255,200,60,0.5), 0 1px 2px rgba(0,0,0,0.7);
+  }
+
+  .card-definition {
+    font-size: clamp(17px, 3vw, 22px);
+    color: #dceefa;
+    text-align: center;
+    line-height: 1.65;
+    font-style: italic;
+    max-width: 90%;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.6);
+  }
+  .card-definition strong {
+    font-style: normal;
+    color: #a8d8f8;
+    font-weight: 700;
+  }
+
+  .flip-hint {
+    position: absolute;
+    bottom: 13px;
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .card-front .flip-hint { color: #ffd97a; opacity: 0.55; }
+  .card-back  .flip-hint { color: #b8d8f0; opacity: 0.55; }
+
+  /* ── NAVIGATION ── */
+  .nav-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    justify-content: center;
+    width: 100%;
+    max-width: 520px;
+  }
+  .nav-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(201,148,58,0.35);
+    background: rgba(26,15,4,0.7);
+    color: var(--papyrus);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(4px);
+  }
+  .nav-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    background: rgba(201,148,58,0.12);
+    transform: scale(1.08);
+  }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .action-btn {
+    padding: 11px 20px;
+    border-radius: 24px;
+    border: 1.5px solid;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-transform: uppercase;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-learned {
+    border-color: rgba(90,138,74,0.5);
+    background: rgba(26,15,4,0.7);
+    color: var(--learned-light);
+  }
+  .btn-learned:hover {
+    border-color: var(--learned-light);
+    background: rgba(90,138,74,0.15);
+    transform: translateY(-1px);
+  }
+  .btn-learned.is-learned {
+    border-color: var(--learned-light);
+    background: rgba(90,138,74,0.2);
+    color: var(--learned-light);
+  }
+  .btn-shuffle {
+    border-color: rgba(201,148,58,0.4);
+    background: rgba(26,15,4,0.7);
+    color: var(--papyrus);
+  }
+  .btn-shuffle:hover {
+    border-color: var(--gold);
+    background: rgba(201,148,58,0.12);
+    color: var(--gold-bright);
+    transform: translateY(-1px);
+  }
+
+  /* ── DOTS ── */
+  .dots-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(201,148,58,0.2);
+    border: 1px solid rgba(201,148,58,0.3);
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .dot.active {
+    background: var(--gold);
+    border-color: var(--gold-bright);
+    transform: scale(1.35);
+    box-shadow: 0 0 8px rgba(201,148,58,0.5);
+  }
+  .dot.learned-dot {
+    background: rgba(90,138,74,0.4);
+    border-color: var(--learned-light);
+  }
+
+  /* ── COMPLETION SCREEN ── */
+  .completion {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    text-align: center;
+    width: 100%;
+    max-width: 520px;
+    padding: 40px 32px;
+    background: linear-gradient(145deg, rgba(212,180,131,0.1), rgba(201,148,58,0.06));
+    border: 1px solid rgba(201,148,58,0.3);
+    border-radius: 20px;
+    animation: fadeUp 0.6s ease forwards;
+  }
+  .completion.visible { display: flex; }
+  .completion-icon { font-size: 56px; }
+  .completion h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    color: var(--gold-bright);
+    letter-spacing: 0.05em;
+  }
+  .completion p {
+    color: var(--papyrus);
+    font-size: 16px;
+    font-style: italic;
+    opacity: 0.8;
+  }
+  .btn-restart {
+    padding: 14px 32px;
+    border-radius: 30px;
+    border: 1.5px solid var(--gold);
+    background: rgba(201,148,58,0.15);
+    color: var(--gold-bright);
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .btn-restart:hover {
+    background: rgba(201,148,58,0.28);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(201,148,58,0.2);
+  }
+
+  /* ── CARD TRANSITION ANIMATIONS ── */
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateX(40px) scale(0.97); }
+    to   { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  @keyframes cardInLeft {
+    from { opacity: 0; transform: translateX(-40px) scale(0.97); }
+    to   { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes shuffle-shake {
+    0%  { transform: rotate(0deg) scale(1); }
+    20% { transform: rotate(-3deg) scale(1.02); }
+    40% { transform: rotate(3deg) scale(1.02); }
+    60% { transform: rotate(-2deg) scale(1.01); }
+    80% { transform: rotate(2deg) scale(1.01); }
+    100%{ transform: rotate(0deg) scale(1); }
+  }
+  .card-area.animating-right .card-wrapper { animation: cardIn 0.35s ease forwards; }
+  .card-area.animating-left  .card-wrapper { animation: cardInLeft 0.35s ease forwards; }
+  .card-area.shuffling       .card-wrapper { animation: shuffle-shake 0.5s ease; }
+
+  /* ── SPARKLE ON LEARNED ── */
+  @keyframes sparkle-out {
+    0%   { opacity: 1; transform: scale(1) translate(0,0); }
+    100% { opacity: 0; transform: scale(0) translate(var(--tx), var(--ty)); }
+  }
+  .sparkle {
+    position: fixed;
+    pointer-events: none;
+    font-size: 20px;
+    z-index: 200;
+    animation: sparkle-out 0.7s ease forwards;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 480px) {
+    .nav-row { gap: 8px; }
+    .action-btn { padding: 10px 14px; font-size: 10px; }
+    .card-face { padding: 20px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Corner ornaments -->
+<div class="border-frame"></div>
+<div class="corner corner-tl">
+  <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4 4 L56 4 L56 12 L12 12 L12 56 L4 56 Z" stroke="#c9943a" stroke-width="1.5" fill="none"/>
+    <rect x="4" y="4" width="8" height="8" fill="#c9943a" opacity="0.6"/>
+    <path d="M20 4 L20 20 L4 20" stroke="#c9943a" stroke-width="0.75" fill="none" opacity="0.5"/>
+  </svg>
+</div>
+<div class="corner corner-tr">
+  <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4 4 L56 4 L56 12 L12 12 L12 56 L4 56 Z" stroke="#c9943a" stroke-width="1.5" fill="none"/>
+    <rect x="4" y="4" width="8" height="8" fill="#c9943a" opacity="0.6"/>
+    <path d="M20 4 L20 20 L4 20" stroke="#c9943a" stroke-width="0.75" fill="none" opacity="0.5"/>
+  </svg>
+</div>
+<div class="corner corner-bl">
+  <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4 4 L56 4 L56 12 L12 12 L12 56 L4 56 Z" stroke="#c9943a" stroke-width="1.5" fill="none"/>
+    <rect x="4" y="4" width="8" height="8" fill="#c9943a" opacity="0.6"/>
+    <path d="M20 4 L20 20 L4 20" stroke="#c9943a" stroke-width="0.75" fill="none" opacity="0.5"/>
+  </svg>
+</div>
+<div class="corner corner-br">
+  <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4 4 L56 4 L56 12 L12 12 L12 56 L4 56 Z" stroke="#c9943a" stroke-width="1.5" fill="none"/>
+    <rect x="4" y="4" width="8" height="8" fill="#c9943a" opacity="0.6"/>
+    <path d="M20 4 L20 20 L4 20" stroke="#c9943a" stroke-width="0.75" fill="none" opacity="0.5"/>
+  </svg>
+</div>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <p class="eyebrow">Учебные карточки</p>
+    <h1>Древний Египет</h1>
+    <p class="subtitle">Основные термины и понятия</p>
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span class="divider-sym">𓂀</span>
+      <div class="divider-line right"></div>
+    </div>
+  </header>
+
+  <!-- MODE SELECTOR -->
+  <div class="mode-panel">
+    <div class="mode-label">Выберите режим изучения</div>
+    <div class="mode-buttons">
+      <button class="mode-btn active" id="modeTermFirst" onclick="setMode('term-first')">
+        <span class="mode-icon">𓋹</span>
+        <span class="mode-text">Термин → Определение</span>
+      </button>
+      <button class="mode-btn" id="modeDefFirst" onclick="setMode('def-first')">
+        <span class="mode-icon">𓂓</span>
+        <span class="mode-text">Определение → Термин</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-row">
+    <span class="progress-info" id="progressInfo">1 / 5</span>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill" style="width:20%"></div>
+    </div>
+    <span class="learned-count" id="learnedCount">0 выучено</span>
+  </div>
+
+  <!-- CARD AREA -->
+  <div class="card-area" id="cardArea">
+    <div class="card-wrapper" id="cardWrapper" onclick="flipCard()">
+      <div class="card-inner" id="cardInner">
+        <!-- FRONT -->
+        <div class="card-face card-front" id="cardFront">
+          <svg class="card-corner-decor" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 2 L26 2 L26 8 L8 8 L8 26 L2 26 Z" stroke="#5c3a1e" stroke-width="1.5" fill="none"/>
+          </svg>
+          <div class="card-type-label" id="frontLabel">Термин</div>
+          <div class="card-icon" id="cardIcon"></div>
+          <div class="card-term" id="cardTerm">Фараон</div>
+          <div class="flip-hint">нажмите, чтобы перевернуть</div>
+        </div>
+        <!-- BACK -->
+        <div class="card-face card-back" id="cardBack">
+          <svg class="card-corner-decor" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 2 L26 2 L26 8 L8 8 L8 26 L2 26 Z" stroke="#3a7ca5" stroke-width="1.5" fill="none"/>
+          </svg>
+          <div class="card-type-label" id="backLabel">Определение</div>
+          <div class="card-definition" id="cardDef">
+            Правитель Древнего Египта — <strong>земное воплощение бога</strong>.
+          </div>
+          <div class="flip-hint">нажмите, чтобы вернуть</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <div class="nav-row">
+    <button class="nav-btn" id="prevBtn" onclick="navigate(-1)" title="Назад">‹</button>
+    <button class="action-btn btn-shuffle" onclick="shuffleCards()" title="Перемешать">
+      ⇄ Перемешать
+    </button>
+    <button class="action-btn btn-learned" id="learnedBtn" onclick="toggleLearned()">
+      ☆ Выучено
+    </button>
+    <button class="nav-btn" id="nextBtn" onclick="navigate(1)" title="Вперёд">›</button>
+  </div>
+
+  <!-- DOTS -->
+  <div class="dots-row" id="dotsRow"></div>
+
+  <!-- COMPLETION -->
+  <div class="completion" id="completionScreen">
+    <div class="completion-icon">𓋹</div>
+    <h2>Отлично! Все карточки выучены</h2>
+    <p>Ты освоил все термины Древнего Египта.<br>Продолжай в том же духе!</p>
+    <button class="btn-restart" onclick="restart()">↺ Начать заново</button>
+  </div>
+
+</div>
+
+<script>
+  const CARDS = [
+    { svg: `<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Ankh cross – symbol of priests/gods -->
+  <ellipse cx="36" cy="22" rx="10" ry="13" stroke="#ffe680" stroke-width="5" fill="none"/>
+  <line x1="36" y1="35" x2="36" y2="62" stroke="#ffe680" stroke-width="5" stroke-linecap="round"/>
+  <line x1="20" y1="44" x2="52" y2="44" stroke="#ffe680" stroke-width="5" stroke-linecap="round"/>
+</svg>`, term: 'Жрецы', definition: 'Служители богов в храмах. Знают обряды и молитвы, могут общаться с богами и объяснять их волю людям.' },
+    { svg: `<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="36,9 66,60 6,60" fill="#ffe680" opacity="0.9"/>
+  <line x1="6" y1="60" x2="66" y2="60" stroke="#7a4a18" stroke-width="2"/>
+  <line x1="17" y1="43" x2="55" y2="43" stroke="#7a4a18" stroke-width="2" opacity="0.5"/>
+  <line x1="26" y1="29" x2="46" y2="29" stroke="#7a4a18" stroke-width="1.5" opacity="0.4"/>
+  <circle cx="54" cy="18" r="6" fill="#ffe680"/>
+  <line x1="54" y1="8" x2="54" y2="4" stroke="#ffe680" stroke-width="2" stroke-linecap="round"/>
+  <line x1="61" y1="11" x2="64" y2="9" stroke="#ffe680" stroke-width="2" stroke-linecap="round"/>
+  <line x1="63" y1="18" x2="67" y2="18" stroke="#ffe680" stroke-width="2" stroke-linecap="round"/>
+</svg>`, term: 'Мемфис', definition: 'Столица Древнего Египта — великий город у слияния Верхнего и Нижнего Египта, у дельты Нила.' },
+    { svg: `<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="12" y="14" width="48" height="46" rx="4" fill="#ffe680" opacity="0.9"/>
+  <rect x="8" y="14" width="8" height="46" rx="4" fill="#ffe680"/>
+  <rect x="56" y="14" width="8" height="46" rx="4" fill="#ffe680"/>
+  <line x1="22" y1="27" x2="50" y2="27" stroke="#7a4a18" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="22" y1="35" x2="50" y2="35" stroke="#7a4a18" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="22" y1="43" x2="50" y2="43" stroke="#7a4a18" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="22" y1="51" x2="40" y2="51" stroke="#7a4a18" stroke-width="2.5" stroke-linecap="round"/>
+</svg>`, term: 'Папирус', definition: 'Тростник, который рос по берегам Нила. Из него изготавливали материал для письма — первую бумагу.' },
+    { svg: `<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- River waves with rocks -->
+  <path d="M6 38 Q14 28 22 38 Q30 48 38 38 Q46 28 54 38 Q62 48 68 40" stroke="#ffe680" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M6 50 Q14 40 22 50 Q30 60 38 50 Q46 40 54 50 Q62 60 68 52" stroke="#ffe680" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.55"/>
+  <!-- Rocks -->
+  <ellipse cx="24" cy="34" rx="7" ry="5" fill="#ffe680" opacity="0.75"/>
+  <ellipse cx="46" cy="30" rx="9" ry="6" fill="#ffe680" opacity="0.75"/>
+</svg>`, term: 'Пороги', definition: 'Каменистые преграды — скальные выступы на дне реки, мешающие судоходству по Нилу.' },
+    { svg: `<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- nemes headdress sides -->
+  <path d="M22 22 L14 55 Q18 58 22 55 L28 34" fill="#ffe680" opacity="0.9"/>
+  <path d="M50 22 L58 55 Q54 58 50 55 L44 34" fill="#ffe680" opacity="0.9"/>
+  <!-- head -->
+  <ellipse cx="36" cy="36" rx="16" ry="18" fill="#ffe680" opacity="0.95"/>
+  <!-- nemes top band -->
+  <path d="M20 22 Q36 14 52 22 L50 28 Q36 20 22 28 Z" fill="#ffe680"/>
+  <!-- stripes on nemes sides -->
+  <line x1="16" y1="32" x2="21" y2="31" stroke="#7a4a18" stroke-width="1.5" opacity="0.5"/>
+  <line x1="15" y1="38" x2="20" y2="37" stroke="#7a4a18" stroke-width="1.5" opacity="0.5"/>
+  <line x1="14" y1="44" x2="20" y2="43" stroke="#7a4a18" stroke-width="1.5" opacity="0.5"/>
+  <line x1="51" y1="31" x2="56" y2="32" stroke="#7a4a18" stroke-width="1.5" opacity="0.5"/>
+  <line x1="52" y1="37" x2="57" y2="38" stroke="#7a4a18" stroke-width="1.5" opacity="0.5"/>
+  <line x1="52" y1="43" x2="57" y2="44" stroke="#7a4a18" stroke-width="1.5" opacity="0.5"/>
+  <!-- eyes -->
+  <ellipse cx="30" cy="35" rx="3" ry="2.5" fill="#7a4a18"/>
+  <ellipse cx="42" cy="35" rx="3" ry="2.5" fill="#7a4a18"/>
+  <!-- kohl eye lines -->
+  <line x1="26" y1="36" x2="24" y2="37" stroke="#7a4a18" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="46" y1="36" x2="48" y2="37" stroke="#7a4a18" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- uraeus on forehead -->
+  <path d="M36 22 Q39 18 41 21 Q43 24 38 26" stroke="#7a4a18" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>`, term: 'Фараон', definition: 'Правитель Древнего Египта — земное воплощение бога, обладающий неограниченной властью над страной.' },
+    { svg: `<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Eye of Horus -->
+  <ellipse cx="36" cy="30" rx="18" ry="11" stroke="#ffe680" stroke-width="3.5" fill="none"/>
+  <circle cx="36" cy="30" r="6" fill="#ffe680" opacity="0.9"/>
+  <circle cx="36" cy="30" r="2.5" fill="#7a4a18"/>
+  <!-- lower lash -->
+  <path d="M28 39 Q33 46 36 44 Q39 46 44 39" stroke="#ffe680" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <line x1="32" y1="41" x2="30" y2="46" stroke="#ffe680" stroke-width="2" stroke-linecap="round"/>
+  <line x1="40" y1="41" x2="42" y2="46" stroke="#ffe680" stroke-width="2" stroke-linecap="round"/>
+  <!-- small symbol below -->
+  <text x="36" y="62" text-anchor="middle" font-size="13" fill="#ffe680" opacity="0.75" font-family="serif">𓂀</text>
+</svg>`, term: 'Иероглифы', definition: 'Рисунки или символы, которые использовали для письма в Древнем Египте.' },
+    { svg: `<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Nile main channel -->
+  <path d="M8 42 Q20 36 36 42 Q52 48 64 42" stroke="#ffe680" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- irrigation canals branching off -->
+  <line x1="22" y1="39" x2="22" y2="18" stroke="#ffe680" stroke-width="3" stroke-linecap="round"/>
+  <line x1="36" y1="42" x2="36" y2="18" stroke="#ffe680" stroke-width="3" stroke-linecap="round"/>
+  <line x1="50" y1="39" x2="50" y2="18" stroke="#ffe680" stroke-width="3" stroke-linecap="round"/>
+  <!-- horizontal field lines -->
+  <line x1="18" y1="23" x2="54" y2="23" stroke="#ffe680" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  <line x1="18" y1="30" x2="54" y2="30" stroke="#ffe680" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  <!-- small plant sprouts -->
+  <path d="M26 22 Q26 17 30 15" stroke="#ffe680" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M40 22 Q40 17 44 15" stroke="#ffe680" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- water drops -->
+  <circle cx="22" cy="54" r="3.5" fill="#ffe680" opacity="0.7"/>
+  <circle cx="36" cy="57" r="3.5" fill="#ffe680" opacity="0.7"/>
+  <circle cx="50" cy="54" r="3.5" fill="#ffe680" opacity="0.7"/>
+</svg>`, term: 'Ирригация', definition: 'Система орошения (полива) земель с помощью каналов из реки.' },
+    { svg: `<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- left wheel -->
+  <circle cx="18" cy="52" r="13" stroke="#ffe680" stroke-width="3.5" fill="none"/>
+  <line x1="18" y1="39" x2="18" y2="65" stroke="#ffe680" stroke-width="2" opacity="0.6"/>
+  <line x1="5"  y1="52" x2="31" y2="52" stroke="#ffe680" stroke-width="2" opacity="0.6"/>
+  <line x1="9"  y1="43" x2="27" y2="61" stroke="#ffe680" stroke-width="2" opacity="0.6"/>
+  <line x1="27" y1="43" x2="9"  y2="61" stroke="#ffe680" stroke-width="2" opacity="0.6"/>
+  <!-- axle -->
+  <line x1="31" y1="52" x2="48" y2="52" stroke="#ffe680" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- chariot body -->
+  <path d="M44 52 L48 34 L62 34 L66 52 Z" stroke="#ffe680" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+  <!-- horse (simplified) -->
+  <path d="M62 34 Q68 28 65 20 Q60 14 56 18 Q54 24 58 28 L62 34" stroke="#ffe680" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- reins -->
+  <line x1="56" y1="20" x2="48" y2="38" stroke="#ffe680" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+</svg>`, term: 'Колесница', definition: 'Двухколёсная повозка с запряжённой лошадью — боевой транспорт египтян.' },
+    { svg: `<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- scales beam -->
+  <line x1="12" y1="28" x2="60" y2="28" stroke="#ffe680" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- central pole -->
+  <line x1="36" y1="14" x2="36" y2="56" stroke="#ffe680" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- pivot circle -->
+  <circle cx="36" cy="14" r="4" fill="#ffe680"/>
+  <!-- left pan -->
+  <line x1="14" y1="28" x2="14" y2="38" stroke="#ffe680" stroke-width="2.5"/>
+  <path d="M6 38 Q14 44 22 38" stroke="#ffe680" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- right pan with coins -->
+  <line x1="58" y1="28" x2="58" y2="38" stroke="#ffe680" stroke-width="2.5"/>
+  <path d="M50 38 Q58 44 66 38" stroke="#ffe680" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- coins on right pan -->
+  <circle cx="56" cy="36" r="3.5" fill="#ffe680" opacity="0.8"/>
+  <circle cx="62" cy="35" r="3.5" fill="#ffe680" opacity="0.8"/>
+  <!-- grain sack on left -->
+  <ellipse cx="14" cy="35" rx="6" ry="5" fill="#ffe680" opacity="0.75"/>
+  <line x1="14" y1="30" x2="14" y2="28" stroke="#ffe680" stroke-width="2"/>
+  <!-- base -->
+  <line x1="28" y1="58" x2="44" y2="58" stroke="#ffe680" stroke-width="3" stroke-linecap="round"/>
+</svg>`, term: 'Налог', definition: 'Обязательный сбор (деньги, продукты, ресурсы) в пользу правителя и государства.' },
+    { svg: `<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Map outline of Egypt (simplified rectangle with Nile delta) -->
+  <rect x="18" y="10" width="36" height="44" rx="3" stroke="#ffe680" stroke-width="3.5" fill="none"/>
+  <!-- Nile river line going from bottom up through the country -->
+  <path d="M36 54 Q34 44 36 34 Q38 24 35 14" stroke="#ffe680" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- Delta fan at the top -->
+  <path d="M35 14 Q28 10 22 8" stroke="#ffe680" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M35 14 Q36 9 36 6" stroke="#ffe680" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M35 14 Q42 10 48 8" stroke="#ffe680" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- Mediterranean sea waves at top -->
+  <path d="M10 5 Q16 3 22 5 Q28 7 34 5 Q40 3 46 5 Q52 7 58 5" stroke="#ffe680" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6"/>
+  <!-- First cataract mark at bottom -->
+  <line x1="28" y1="56" x2="44" y2="56" stroke="#ffe680" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+  <!-- Sun -->
+  <circle cx="54" cy="22" r="5" fill="#ffe680" opacity="0.9"/>
+  <line x1="54" y1="13" x2="54" y2="10" stroke="#ffe680" stroke-width="2" stroke-linecap="round"/>
+  <line x1="62" y1="16" x2="64" y2="14" stroke="#ffe680" stroke-width="2" stroke-linecap="round"/>
+  <line x1="63" y1="22" x2="66" y2="22" stroke="#ffe680" stroke-width="2" stroke-linecap="round"/>
+</svg>`, term: 'Египет', definition: 'Страна в Северо-восточной Африке, располагавшаяся на берегах Нила от первого порога до Средиземного моря.' }
+  ];
+
+  let cards      = [...CARDS];
+  let current    = 0;
+  let mode       = 'term-first'; // 'term-first' | 'def-first'
+  let isFlipped  = false;
+  let learned    = new Set();
+
+  function bold(text) {
+    // wrap first significant noun phrase in <strong>
+    return text.replace(/(земное воплощение бога|материал для письма|столица|служители богов|каменистые преграды|скальные выступы|первую бумагу)/, '<strong>$1</strong>');
+  }
+
+  function setMode(m) {
+    mode = m;
+    document.getElementById('modeTermFirst').classList.toggle('active', m === 'term-first');
+    document.getElementById('modeDefFirst').classList.toggle('active', m === 'def-first');
+    updateCard(false);
+  }
+
+  function updateCard(animate, dir) {
+    const c = cards[current];
+    const isTermFirst = mode === 'term-first';
+
+    const frontLabel = document.getElementById('frontLabel');
+    const cardIcon   = document.getElementById('cardIcon');
+    const cardTerm   = document.getElementById('cardTerm');
+    const cardDef    = document.getElementById('cardDef');
+    const backLabel  = document.getElementById('backLabel');
+    const cardFront  = document.getElementById('cardFront');
+
+    if (isTermFirst) {
+      frontLabel.textContent = 'Термин';
+      backLabel.textContent  = 'Определение';
+      cardIcon.innerHTML     = c.svg;
+      cardTerm.textContent   = c.term;
+      cardDef.innerHTML      = bold(c.definition);
+    } else {
+      frontLabel.textContent = 'Определение';
+      backLabel.textContent  = 'Термин';
+      cardIcon.innerHTML     = `<svg viewBox='0 0 72 72' fill='none' xmlns='http://www.w3.org/2000/svg'><text x='36' y='48' text-anchor='middle' font-size='44' fill='#ffe680' opacity='0.7'>?</text></svg>`;
+      cardTerm.textContent   = c.definition;
+      cardDef.innerHTML      = `<span style='display:block;margin-bottom:6px'>${c.svg}</span><strong>${c.term}</strong>`;
+    }
+
+    // learned badge
+    const isLearned = learned.has(cards[current].term);
+    cardFront.classList.toggle('learned-overlay', isLearned);
+    document.getElementById('learnedBtn').classList.toggle('is-learned', isLearned);
+    document.getElementById('learnedBtn').innerHTML = isLearned ? '★ Выучено' : '☆ Выучено';
+
+    // unflip
+    const inner = document.getElementById('cardInner');
+    inner.classList.remove('flipped');
+    isFlipped = false;
+
+    // animation
+    if (animate) {
+      const area = document.getElementById('cardArea');
+      const cls  = dir > 0 ? 'animating-right' : 'animating-left';
+      area.classList.add(cls);
+      setTimeout(() => area.classList.remove(cls), 400);
+    }
+
+    updateProgress();
+    updateDots();
+    updateNav();
+  }
+
+  function flipCard() {
+    const inner = document.getElementById('cardInner');
+    isFlipped = !isFlipped;
+    inner.classList.toggle('flipped', isFlipped);
+  }
+
+  function navigate(dir) {
+    const newIdx = current + dir;
+    if (newIdx < 0 || newIdx >= cards.length) return;
+    current = newIdx;
+    updateCard(true, dir);
+  }
+
+  function shuffleCards() {
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+    current = 0;
+    const area = document.getElementById('cardArea');
+    area.classList.add('shuffling');
+    setTimeout(() => {
+      area.classList.remove('shuffling');
+      updateCard(false);
+    }, 300);
+  }
+
+  function toggleLearned() {
+    const key = cards[current].term;
+    if (learned.has(key)) {
+      learned.delete(key);
+    } else {
+      learned.add(key);
+      spawnSparkles();
+    }
+    updateCard(false);
+    updateLearnedCount();
+
+    if (learned.size === cards.length) {
+      setTimeout(showCompletion, 800);
+    }
+  }
+
+  function spawnSparkles() {
+    const btn = document.getElementById('learnedBtn');
+    const rect = btn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const symbols = ['★','✦','✧','✶','🌟','✨','𓋹'];
+    for (let i = 0; i < 8; i++) {
+      const el = document.createElement('div');
+      el.className = 'sparkle';
+      el.textContent = symbols[i % symbols.length];
+      const angle = (i / 8) * 360;
+      const dist  = 50 + Math.random() * 40;
+      const tx    = Math.cos(angle * Math.PI / 180) * dist + 'px';
+      const ty    = Math.sin(angle * Math.PI / 180) * dist + 'px';
+      el.style.setProperty('--tx', tx);
+      el.style.setProperty('--ty', ty);
+      el.style.left = cx + 'px';
+      el.style.top  = cy + 'px';
+      el.style.animationDelay = (i * 0.04) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 900);
+    }
+  }
+
+  function updateProgress() {
+    const total = cards.length;
+    const pct   = ((current + 1) / total) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressInfo').textContent = `${current + 1} / ${total}`;
+    updateLearnedCount();
+  }
+
+  function updateLearnedCount() {
+    document.getElementById('learnedCount').textContent = `${learned.size} выучено`;
+  }
+
+  function updateDots() {
+    const row = document.getElementById('dotsRow');
+    row.innerHTML = '';
+    cards.forEach((c, i) => {
+      const d = document.createElement('div');
+      d.className = 'dot' +
+        (i === current ? ' active' : '') +
+        (learned.has(c.term) ? ' learned-dot' : '');
+      d.onclick = () => { current = i; updateCard(true, i > current ? 1 : -1); };
+      row.appendChild(d);
+    });
+  }
+
+  function updateNav() {
+    document.getElementById('prevBtn').disabled = current === 0;
+    document.getElementById('nextBtn').disabled = current === cards.length - 1;
+  }
+
+  function showCompletion() {
+    document.getElementById('cardArea').style.display    = 'none';
+    document.getElementById('completionScreen').classList.add('visible');
+  }
+
+  function restart() {
+    learned.clear();
+    current = 0;
+    cards   = [...CARDS];
+    document.getElementById('cardArea').style.display    = '';
+    document.getElementById('completionScreen').classList.remove('visible');
+    updateCard(false);
+  }
+
+  // init
+  updateCard(false);
+</script>
+</body>
+</html>
